@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户认证系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 800px;
+            transition: all 0.3s ease;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .container {
+                max-width: 100%;
+            }
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .toggle {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .toggle a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .toggle a:hover {
+            text-decoration: underline;
+        }
+        
+        .message {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .error {
+            background-color: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+        
+        .form-container {
+            transition: opacity 0.3s ease;
+        }
+        
+        #signup-form {
+            display: none;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+        }
+        
+        /* 关卡列表样式 */
+        .levels-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .level-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .level-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .level-content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .level-content h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .level-content p {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 600px) {
+            .levels-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        /* 旋转动画 */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 响应结果样式 */
+        .response-status {
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-weight: 500;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        
+        .response-status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .response-status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .response-status.warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        /* 表格样式 */
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 14px;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .result-table th {
+            background-color: #667eea;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #5a6fd8;
+        }
+        
+        .result-table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: top;
+        }
+        
+        .result-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .result-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .result-table .table-row-alt {
+            background-color: #f8f9fa;
+        }
+        
+        .key-value-table .key-cell {
+            width: 30%;
+            font-weight: 500;
+            background-color: #f8f9fa;
+        }
+        
+        .key-value-table .value-cell {
+            width: 70%;
+        }
+        
+        /* 嵌套JSON样式 */
+        .nested-json {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 5px 0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        /* 文本样式 */
+        .text-info {
+            color: #17a2b8;
+            font-style: italic;
+        }
+        
+        .text-muted {
+            color: #6c757d;
+        }
+        
+        .text-sm {
+            font-size: 12px;
+            margin: 5px 0;
+        }
+        
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            border-radius: 4px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+        
+        .simple-value {
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        /* 表格响应式调整 */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            -ms-overflow-style: -ms-autohiding-scrollbar;
+        }
+        
+        @media (max-width: 768px) {
+            .result-table {
+                font-size: 12px;
+            }
+            
+            .result-table th,
+            .result-table td {
+                padding: 8px 10px;
+            }
+            
+            .key-value-table .key-cell {
+                width: 40%;
+            }
+            
+            .key-value-table .value-cell {
+                width: 60%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="form-title">用户登录</h1>
+        
+        <!-- 登录表单 -->
+        <div id="login-form" class="form-container">
+            <div class="form-group">
+                <label for="login-email">邮箱</label>
+                <input type="email" id="login-email" placeholder="请输入邮箱" required>
+            </div>
+            <div class="form-group">
+                <label for="login-password">密码</label>
+                <input type="password" id="login-password" placeholder="请输入密码" required>
+            </div>
+            <button id="login-btn">登录</button>
+            <div class="toggle">
+                还没有账号？<a href="#" id="show-signup">立即注册</a>
+            </div>
+        </div>
+        
+        <!-- 注册表单 -->
+        <div id="signup-form" class="form-container">
+            <div class="form-group">
+                <label for="signup-name">用户名</label>
+                <input type="text" id="signup-name" placeholder="请输入用户名" required>
+            </div>
+            <div class="form-group">
+                <label for="signup-email">邮箱</label>
+                <input type="email" id="signup-email" placeholder="请输入邮箱" required>
+            </div>
+            <div class="form-group">
+                <label for="signup-password">密码</label>
+                <input type="password" id="signup-password" placeholder="请输入密码" required>
+            </div>
+            <button id="signup-btn">注册</button>
+            <div class="toggle">
+                已有账号？<a href="#" id="show-login">立即登录</a>
+            </div>
+        </div>
+        
+        <!-- 消息提示 -->
+        <div id="message" class="message" style="display: none;"></div>
+        
+        <!-- 加载指示器 -->
+        <div id="loading" style="display: none; text-align: center; padding: 20px;">
+            <div style="display: inline-block; border: 3px solid #f3f3f3; border-top: 3px solid #667eea; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; margin: 0 auto;"></div>
+            <p style="margin-top: 10px; color: #666;">处理中...</p>
+        </div>
+        
+        <!-- 登录成功后显示的内容 -->
+        <div id="dashboard" style="display: none;">
+            <h2>关卡列表</h2>
+            
+            <!-- 关卡容器 -->
+            <div class="levels-container">
+                <!-- 关卡列表将通过JavaScript动态生成 -->
+            </div>
+            
+            <!-- 关卡详情区域 -->
+            <div id="level-detail" style="display: none; margin-top: 20px;">
+                <h3 id="level-title">关卡详情</h3>
+                <div id="level-content"></div>
+            </div>
+            
+            <!-- 关卡1交互区域 -->
+        <div id="level-1-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="stock-index">请输入股票索引 (0-299):</label>
+                <input type="number" id="stock-index" min="0" max="299" placeholder="输入数字">
+            </div>
+            <button id="query-stock-btn">查询股票信息</button>
+            <div id="stock-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡2交互区域 -->
+        <div id="level-2-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="company-name">请输入公司名称:</label>
+                <input type="text" id="company-name" placeholder="例如: 云汉芯城">
+            </div>
+            <button id="query-company-btn">查询公司信息</button>
+            <div id="company-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡3交互区域 -->
+        <div id="level-3-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="stock-short-name">请输入股票简称:</label>
+                <input type="text" id="stock-short-name" placeholder="例如: 云汉芯城">
+            </div>
+            <div class="form-group">
+                <label for="new-company-name">请输入新的公司全称:</label>
+                <input type="text" id="new-company-name" placeholder="新的公司全称">
+            </div>
+            <button id="update-stock-btn">修改股票信息</button>
+            <div id="update-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡4交互区域 -->
+        <div id="level-4-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="company-sname-4">请输入公司名称:</label>
+                <input type="text" id="company-sname-4" placeholder="Yunnan Yunwei">
+            </div>
+            <button id="query-company-4-btn">查询公司信息</button>
+            <div id="company-4-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡5交互区域 -->
+        <div id="level-5-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="company-sname-5">请输入公司名称:</label>
+                <input type="text" id="company-sname-5" placeholder="Yunnan Yunwei">
+            </div>
+            <button id="query-company-5-btn">查询公司信息</button>
+            <div id="company-5-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡6交互区域 -->
+        <div id="level-6-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="city-prefix">请输入城市前缀:</label>
+                <input type="text" id="city-prefix" placeholder="Changzhou">
+            </div>
+            <button id="query-cities-btn">查询城市信息</button>
+            <div id="cities-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡7交互区域 -->
+        <div id="level-7-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="company-sname-7">公司名称</label>
+                <input type="text" id="company-sname-7" placeholder="请输入公司名称，例如 Yunnan Yunwei">
+            </div>
+            <button id="query-company-7-btn">查询</button>
+            <div class="result" id="company-7-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡8交互区域 -->
+        <div id="level-8-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="company-sname-8">公司名称</label>
+                <input type="text" id="company-sname-8" placeholder="请输入公司名称，例如 Yunnan Yunwei">
+            </div>
+            <button id="query-company-8-btn">查询</button>
+            <div class="result" id="company-8-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡9交互区域 -->
+        <div id="level-9-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="industry-code-9">行业代码</label>
+                <input type="text" id="industry-code-9" placeholder="请输入行业代码，例如 I65">
+            </div>
+            <div class="form-group">
+                <label for="target-date-9">目标日期</label>
+                <input type="text" id="target-date-9" placeholder="请输入目标日期，格式：YYYYMMDD，例如 20251022">
+            </div>
+            <button id="query-industry-9-btn">查询</button>
+            <div class="result" id="industry-9-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡10交互区域 -->
+        <div id="level-10-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="induscode">行业代码</label>
+                <input type="text" id="induscode" placeholder="请输入行业代码">
+            </div>
+            <div class="form-group">
+                <label for="targetdate">目标日期</label>
+                <input type="text" id="targetdate" placeholder="请输入目标日期，格式：YYYYMMDD">
+            </div>
+            <button id="query-level-10-btn">查询</button>
+            <div class="result" id="level-10-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡11交互区域 -->
+        <div id="level-11-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="targetInd">指标ID</label>
+                <input type="text" id="targetInd" placeholder="请输入指标ID">
+            </div>
+            <div class="form-group">
+                <label for="targetDate-11">目标日期</label>
+                <input type="text" id="targetDate-11" placeholder="请输入目标日期，格式：YYYYMMDD">
+            </div>
+            <button id="query-level-11-btn">查询</button>
+            <div class="result" id="level-11-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡12交互区域 -->
+        <div id="level-12-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="targetInd-12">指标ID</label>
+                <input type="text" id="targetInd-12" placeholder="请输入指标ID">
+            </div>
+            <button id="query-level-12-btn">查询</button>
+            <div class="result" id="level-12-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡13交互区域 -->
+        <div id="level-13-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="stockName">股票名称</label>
+                <input type="text" id="stockName" placeholder="请输入股票名称">
+            </div>
+            <button id="query-level-13-btn">查询</button>
+            <div class="result" id="level-13-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡14交互区域 -->
+        <div id="level-14-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="keyword">关键词</label>
+                <input type="text" id="keyword" placeholder="请输入关键词">
+            </div>
+            <div class="form-group">
+                <label for="text">文本内容</label>
+                <textarea id="text" rows="4" placeholder="请输入文本内容"></textarea>
+            </div>
+            <button id="query-level-14-btn">查询</button>
+            <div class="result" id="level-14-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡15交互区域 -->
+        <div id="level-15-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="entity1">实体1</label>
+                <input type="text" id="entity1" placeholder="例如: 同惠电子">
+            </div>
+            <div class="form-group">
+                <label for="entity2">实体2</label>
+                <input type="text" id="entity2" placeholder="例如: 电子测量仪器的研发、生产与销售">
+            </div>
+            <div class="form-group">
+                <label for="text-15">文本内容</label>
+                <textarea id="text-15" rows="4" placeholder="请输入相关文本内容"></textarea>
+            </div>
+            <button id="query-level-15-btn">查询</button>
+            <div class="result" id="level-15-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡16交互区域 -->
+        <div id="level-16-interaction" style="display: none; margin-top: 20px;">
+            <p>此关卡无需输入参数，直接点击查询按钮获取系统信息。</p>
+            <button id="query-level-16-btn">查询</button>
+            <div class="result" id="level-16-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡17交互区域 -->
+        <div id="level-17-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="entityName">实体名称</label>
+                <input type="text" id="entityName" placeholder="请输入实体名称">
+            </div>
+            <button id="query-level-17-btn">查询</button>
+            <div class="result" id="level-17-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡18交互区域 -->
+        <div id="level-18-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="filename-18">文件名</label>
+                <input type="text" id="filename-18" placeholder="请输入文件名">
+            </div>
+            <button id="query-level-18-btn">查询</button>
+            <div class="result" id="level-18-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡19交互区域 -->
+        <div id="level-19-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="filename-19">文件名</label>
+                <input type="text" id="filename-19" placeholder="请输入文件名">
+            </div>
+            <button id="query-level-19-btn">查询</button>
+            <div class="result" id="level-19-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        
+        <!-- 关卡20交互区域 -->
+        <div id="level-20-interaction" style="display: none; margin-top: 20px;">
+            <div class="form-group">
+                <label for="filename-20">文件名</label>
+                <input type="text" id="filename-20" placeholder="请输入文件名">
+            </div>
+            <button id="query-level-20-btn">查询</button>
+            <div class="result" id="level-20-result" style="margin-top: 20px; max-height: 400px; overflow-y: auto;"></div>
+        </div>
+            
+            <button id="logout-btn" style="margin-top: 20px;">退出登录</button>
+        </div>
+    </div>
+    
+    <script>
+        // 表单切换功能
+        document.getElementById('show-signup').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('signup-form').style.display = 'block';
+            document.getElementById('form-title').textContent = '用户注册';
+            hideMessage();
+        });
+        
+        document.getElementById('show-login').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('signup-form').style.display = 'none';
+            document.getElementById('login-form').style.display = 'block';
+            document.getElementById('form-title').textContent = '用户登录';
+            hideMessage();
+        });
+        
+        // 显示消息函数
+        function showMessage(message, type = 'success') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = message;
+            messageDiv.className = 'message ' + type;
+            messageDiv.style.display = 'block';
+            
+            // 3秒后自动隐藏消息
+            setTimeout(hideMessage, 3000);
+        }
+        
+        function hideMessage() {
+            document.getElementById('message').style.display = 'none';
+        }
+        
+        // 显示加载指示器
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            // 禁用所有按钮
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(button => {
+                button.disabled = true;
+                button.style.opacity = '0.6';
+                button.style.cursor = 'not-allowed';
+            });
+        }
+        
+        // 隐藏加载指示器
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+            // 启用所有按钮
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(button => {
+                button.disabled = false;
+                button.style.opacity = '1';
+                button.style.cursor = 'pointer';
+            });
+        }
+        
+        // 检查是否已登录
+        function checkAuth() {
+            const token = localStorage.getItem('auth_token');
+            if (token) {
+                showDashboard();
+            }
+        }
+        
+        // 生成关卡列表
+        function generateLevels() {
+            const container = document.querySelector('.levels-container');
+            container.innerHTML = '';
+            
+            for (let i = 1; i <= 20; i++) {
+                const levelItem = document.createElement('div');
+                levelItem.className = 'level-item';
+                levelItem.textContent = `关卡 ${i}`;
+                levelItem.setAttribute('data-level', i);
+                
+                levelItem.addEventListener('click', function() {
+                    showLevelDetail(i);
+                });
+                
+                container.appendChild(levelItem);
+            }
+        }
+        
+        // 显示关卡详情
+        function showLevelDetail(level) {
+            const levelDetail = document.getElementById('level-detail');
+            const levelTitle = document.getElementById('level-title');
+            const levelContent = document.getElementById('level-content');
+            const level1Interaction = document.getElementById('level-1-interaction');
+            const level2Interaction = document.getElementById('level-2-interaction');
+            const level3Interaction = document.getElementById('level-3-interaction');
+            const level4Interaction = document.getElementById('level-4-interaction');
+            const level5Interaction = document.getElementById('level-5-interaction');
+            const level6Interaction = document.getElementById('level-6-interaction');
+            const level7Interaction = document.getElementById('level-7-interaction');
+            const level8Interaction = document.getElementById('level-8-interaction');
+            const level9Interaction = document.getElementById('level-9-interaction');
+            const level10Interaction = document.getElementById('level-10-interaction');
+            const level11Interaction = document.getElementById('level-11-interaction');
+            const level12Interaction = document.getElementById('level-12-interaction');
+            const level13Interaction = document.getElementById('level-13-interaction');
+            const level14Interaction = document.getElementById('level-14-interaction');
+            const level15Interaction = document.getElementById('level-15-interaction');
+            const level16Interaction = document.getElementById('level-16-interaction');
+            const level17Interaction = document.getElementById('level-17-interaction');
+            const level18Interaction = document.getElementById('level-18-interaction');
+            const level19Interaction = document.getElementById('level-19-interaction');
+            const level20Interaction = document.getElementById('level-20-interaction');
+            
+            // 隐藏所有交互区域
+            if (level1Interaction) level1Interaction.style.display = 'none';
+            if (level2Interaction) level2Interaction.style.display = 'none';
+            if (level3Interaction) level3Interaction.style.display = 'none';
+            if (level4Interaction) level4Interaction.style.display = 'none';
+            if (level5Interaction) level5Interaction.style.display = 'none';
+            if (level6Interaction) level6Interaction.style.display = 'none';
+            if (level7Interaction) level7Interaction.style.display = 'none';
+            if (level8Interaction) level8Interaction.style.display = 'none';
+            if (level9Interaction) level9Interaction.style.display = 'none';
+            if (level10Interaction) level10Interaction.style.display = 'none';
+            if (level11Interaction) level11Interaction.style.display = 'none';
+            if (level12Interaction) level12Interaction.style.display = 'none';
+            if (level13Interaction) level13Interaction.style.display = 'none';
+            if (level14Interaction) level14Interaction.style.display = 'none';
+            if (level15Interaction) level15Interaction.style.display = 'none';
+            if (level16Interaction) level16Interaction.style.display = 'none';
+            if (level17Interaction) level17Interaction.style.display = 'none';
+            if (level18Interaction) level18Interaction.style.display = 'none';
+            if (level19Interaction) level19Interaction.style.display = 'none';
+            if (level20Interaction) level20Interaction.style.display = 'none';
+            
+            // 设置关卡标题
+            levelTitle.textContent = `关卡 ${level} 详情`;
+            
+            // 设置关卡内容
+            if (level === 1) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>从stocks.txt文件和detail文件夹中读取股票数据，创建一个股票信息的顺序表，基于该顺序表，实现股票信息的存储功能。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入位置i，输出stocks.txt中的第i条股票的基础信息和其股票代码在detail文件夹对应的股票数据。</p>
+                        <p>用户输入一个数字（0-299），接收请求后将请求体的信息显示出来。</p>
+                    </div>
+                `;
+                
+                // 显示关卡1的交互区域
+                level1Interaction.style.display = 'block';
+            } else if (level === 2) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>删除公司名字为输入的股票信息并把信息显示出来。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入公司名称，如"云汉芯城"，系统将删除该公司的股票信息并返回结果。</p>
+                    </div>
+                `;
+                
+                // 显示关卡2的交互区域
+                level2Interaction.style.display = 'block';
+            } else if (level === 3) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>从stocks.txt文件和detail文件夹中读取股票数据，创建股票信息顺序表，修改指定股票简称的公司全称</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入股票简称和新的公司全称，系统将修改股票信息并保存到new_stocks.txt文件，然后显示更新后的该股票数据</p>
+                    </div>
+                `;
+                
+                // 显示关卡3的交互区域
+                level3Interaction.style.display = 'block';
+            } else if (level === 4) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>查询指定公司名称的信息。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入公司名称"Yunnan Yunwei"，系统将返回该公司的相关信息。</p>
+                    </div>
+                `;
+                
+                // 显示关卡4的交互区域
+                level4Interaction.style.display = 'block';
+            } else if (level === 5) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>查询指定公司名称的详细信息。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入公司名称"Yunnan Yunwei"，系统将返回该公司的详细信息。</p>
+                    </div>
+                `;
+                
+                // 显示关卡5的交互区域
+                level5Interaction.style.display = 'block';
+            } else if (level === 6) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>查询指定前缀的城市信息。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入城市前缀"Changzhou"，系统将返回以该前缀开头的城市信息。</p>
+                    </div>
+                `;
+                
+                // 显示关卡6的交互区域
+                level6Interaction.style.display = 'block';
+            } else if (level === 7) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>查询指定公司名称的股票信息。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入公司名称"Yunnan Yunwei"，系统将返回该公司的股票信息。</p>
+                    </div>
+                `;
+                
+                // 显示关卡7的交互区域
+                level7Interaction.style.display = 'block';
+            } else if (level === 8) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>查询指定公司名称的市场信息。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入公司名称"Yunnan Yunwei"，系统将返回该公司的市场信息。</p>
+                    </div>
+                `;
+                
+                // 显示关卡8的交互区域
+                level8Interaction.style.display = 'block';
+            } else if (level === 9) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>查询指定行业代码和日期的市场数据。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入行业代码"I65"和目标日期"20251022"，系统将返回该行业在指定日期的市场数据。</p>
+                    </div>
+                `;
+                
+                // 显示关卡9的交互区域
+                level9Interaction.style.display = 'block';
+            } else if (level === 10) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>查询指定行业代码和日期的市场数据。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入行业代码和目标日期，系统将返回该行业在指定日期的市场数据。</p>
+                    </div>
+                `;
+                
+                // 显示关卡10的交互区域
+                level10Interaction.style.display = 'block';
+            } else if (level === 11) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>查询指定指标和日期的数据。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入指标ID和目标日期，系统将返回相关数据。</p>
+                    </div>
+                `;
+                
+                // 显示关卡11的交互区域
+                level11Interaction.style.display = 'block';
+            } else if (level === 12) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>查询指定指标的数据。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入指标ID，系统将返回该指标的数据。</p>
+                    </div>
+                `;
+                
+                // 显示关卡12的交互区域
+                level12Interaction.style.display = 'block';
+            } else if (level === 13) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>查询指定股票名称的信息。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入股票名称，系统将返回该股票的相关信息。</p>
+                    </div>
+                `;
+                
+                // 显示关卡13的交互区域
+                if (level13Interaction) level13Interaction.style.display = 'block';
+            } else if (level === 14) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>基于关键词和文本进行分析。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入关键词和文本，系统将进行相关分析。</p>
+                    </div>
+                `;
+                
+                // 显示关卡14的交互区域
+                if (level14Interaction) level14Interaction.style.display = 'block';
+            } else if (level === 15) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>实体关系分析。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入实体1、实体2和相关文本，系统将分析它们之间的关系。</p>
+                    </div>
+                `;
+                
+                // 显示关卡15的交互区域
+                if (level15Interaction) level15Interaction.style.display = 'block';
+            } else if (level === 16) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>获取系统信息。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>无需输入参数，直接获取系统信息。</p>
+                    </div>
+                `;
+                
+                // 显示关卡16的交互区域
+                if (level16Interaction) level16Interaction.style.display = 'block';
+            } else if (level === 17) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>查询指定实体名称的信息。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入实体名称，系统将返回该实体的相关信息。</p>
+                    </div>
+                `;
+                
+                // 显示关卡17的交互区域
+                if (level17Interaction) level17Interaction.style.display = 'block';
+            } else if (level === 18) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>文件处理操作。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入文件名，系统将进行相关文件处理。</p>
+                    </div>
+                `;
+                
+                // 显示关卡18的交互区域
+                if (level18Interaction) level18Interaction.style.display = 'block';
+            } else if (level === 19) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>文件处理操作。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入文件名，系统将进行相关文件处理。</p>
+                    </div>
+                `;
+                
+                // 显示关卡19的交互区域
+                if (level19Interaction) level19Interaction.style.display = 'block';
+            } else if (level === 20) {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <h4>任务描述</h4>
+                        <p>文件处理操作。</p>
+                        
+                        <h4>编程要求</h4>
+                        <p>输入文件名，系统将进行相关文件处理。</p>
+                    </div>
+                `;
+                
+                // 显示关卡20的交互区域
+                if (level20Interaction) level20Interaction.style.display = 'block';
+            } else {
+                levelContent.innerHTML = `
+                    <div class="level-content">
+                        <p>此关卡暂未开放。</p>
+                    </div>
+                `;
+            }
+            
+            // 显示关卡详情
+            levelDetail.style.display = 'block';
+            
+            // 滚动到关卡详情
+            levelDetail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        // 初始化关卡1查询功能
+        function initLevel1Interaction() {
+            const queryBtn = document.getElementById('query-stock-btn');
+            const stockIndexInput = document.getElementById('stock-index');
+            const stockResult = document.getElementById('stock-result');
+            
+            if (queryBtn) {
+                queryBtn.addEventListener('click', async function() {
+                    const index = parseInt(stockIndexInput.value.trim());
+                    
+                    // 验证输入
+                    if (isNaN(index) || index < 0 || index > 299) {
+                        showMessage('请输入0-299之间的数字', 'error');
+                        return;
+                    }
+                    
+                    // 显示加载状态
+                    showLoading();
+                    
+                    try {
+                        // 调用关卡1的API
+                        showMessage(`正在查询索引 ${index} 的股票信息...`, 'success');
+                        
+                        const result = await apiRequest('http://192.168.186.121/api/problem/1', {
+                            ind: index
+                        }, true);
+                        
+                        if (result.success) {
+                            // 显示股票信息
+                            stockResult.innerHTML = `
+                                <div class="level-content">
+                                    <h4>股票信息</h4>
+                                    <pre>${JSON.stringify(result.data, null, 2)}</pre>
+                                </div>
+                            `;
+                        }
+                    } catch (error) {
+                        console.error('股票查询错误:', error);
+                        showMessage('股票查询过程中出现错误', 'error');
+                    } finally {
+                        // 隐藏加载状态
+                        hideLoading();
+                    }
+                });
+            }
+        }
+        
+        function initLevel2Interaction() {
+            const queryBtn = document.getElementById('query-company-btn');
+            const companyNameInput = document.getElementById('company-name');
+            const companyResult = document.getElementById('company-result');
+            
+            if (queryBtn) {
+                queryBtn.addEventListener('click', async function() {
+                    const companyName = companyNameInput.value.trim();
+                    
+                    // 验证输入
+                    if (!companyName) {
+                        showMessage('请输入公司名称', 'error');
+                        return;
+                    }
+                    
+                    // 显示加载状态
+                    showLoading();
+                    
+                    try {
+                        // 调用关卡2的API
+                        showMessage(`正在删除公司: ${companyName}...`, 'success');
+                        
+                        // 确保正确传递请求体，包含name字段
+                        const result = await apiRequest('http://192.168.186.121/api/problem/2', { name: companyName }, false);
+                        
+                        // 显示删除结果
+                        companyResult.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                        showMessage('删除成功', 'success');
+                    } catch (error) {
+                        console.error('公司查询错误:', error);
+                        showMessage('公司查询过程中出现错误: ' + error.message, 'error');
+                    } finally {
+                        // 隐藏加载状态
+                        hideLoading();
+                    }
+                });
+            }
+        }
+        
+        function initLevel3Interaction() {
+            const updateButton = document.getElementById('update-stock-btn');
+            const stockShortNameInput = document.getElementById('stock-short-name');
+            const newCompanyNameInput = document.getElementById('new-company-name');
+            const resultDiv = document.getElementById('update-result');
+            
+            if (updateButton) {
+                updateButton.addEventListener('click', async function() {
+                    const indusname = stockShortNameInput.value.trim();
+                    const newcompany = newCompanyNameInput.value.trim();
+                    
+                    // 验证输入
+                    if (!indusname) {
+                        showMessage('请输入股票简称', 'error');
+                        return;
+                    }
+                    
+                    if (!newcompany) {
+                        showMessage('请输入新的公司全称', 'error');
+                        return;
+                    }
+                    
+                    // 显示加载状态
+                    showLoading();
+                    
+                    try {
+                        // 调用关卡3的API
+                        showMessage(`正在修改股票信息...`, 'success');
+                        
+                        // 发送请求到关卡3的API
+                        const result = await apiRequest('http://192.168.186.121/api/problem/3', { indusname, newcompany }, false);
+                        
+                        // 显示修改结果
+                        resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                        showMessage('股票信息修改成功', 'success');
+                    } catch (error) {
+                        console.error('股票信息修改错误:', error);
+                        showMessage('股票信息修改过程中出现错误: ' + error.message, 'error');
+                    } finally {
+                        // 隐藏加载状态
+                        hideLoading();
+                    }
+                });
+            }
+        }
+        
+        // 显示登录后的面板
+        function showDashboard() {
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('signup-form').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('form-title').textContent = '关卡系统';
+            
+            // 生成关卡列表
+            generateLevels();
+            
+            // 初始化关卡交互
+            initLevel1Interaction();
+            initLevel2Interaction();
+            initLevel3Interaction();
+            initLevel4Interaction();
+            initLevel5Interaction();
+            initLevel6Interaction();
+            initLevel7Interaction();
+            initLevel8Interaction();
+            initLevel9Interaction();
+            initLevel10Interaction();
+            initLevel11Interaction();
+            initLevel12Interaction();
+        }
+        
+        // 退出登录
+        document.getElementById('logout-btn').addEventListener('click', function() {
+            localStorage.removeItem('auth_token');
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('login-form').style.display = 'block';
+            document.getElementById('form-title').textContent = '用户登录';
+            showMessage('已成功退出登录', 'success');
+        });
+        
+        // 格式化表头名称（将驼峰命名转换为友好名称）
+        function formatHeaderName(key) {
+            return key
+                .replace(/([A-Z])/g, ' $1')
+                .replace(/^./, str => str.toUpperCase())
+                .replace(/Id$/, 'ID')
+                .replace(/Url$/, 'URL')
+                .replace(/Json$/, 'JSON');
+        }
+
+        // 生成表格显示数据
+        function generateTable(data) {
+            // 如果是数组，为每个元素生成一行
+            if (Array.isArray(data)) {
+                if (data.length === 0) {
+                    return '<p class="text-info">暂无数据</p>';
+                }
+                
+                // 获取所有可能的列名
+                const columns = new Set();
+                data.forEach(item => {
+                    Object.keys(item).forEach(key => columns.add(key));
+                });
+                
+                let tableHtml = `
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="result-table">
+                            <thead>
+                                <tr>
+                `;
+                
+                // 添加表头
+                columns.forEach(col => {
+                    tableHtml += `<th>${formatHeaderName(col)}</th>`;
+                });
+                
+                tableHtml += `
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                // 添加数据行
+                data.forEach((row, index) => {
+                    tableHtml += `
+                                <tr ${index % 2 === 1 ? 'class="table-row-alt"' : ''}>
+                    `;
+                    
+                    columns.forEach(col => {
+                        const value = row[col];
+                        let displayValue = value;
+                        
+                        // 格式化特殊值
+                        if (value === null || value === undefined) {
+                            displayValue = '-';
+                        } else if (typeof value === 'object') {
+                            displayValue = JSON.stringify(value, null, 1);
+                        }
+                        
+                        tableHtml += `<td>${displayValue}</td>`;
+                    });
+                    
+                    tableHtml += `
+                                </tr>
+                    `;
+                });
+                
+                tableHtml += `
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-sm">共 ${data.length} 条记录</p>
+                `;
+                
+                return tableHtml;
+            }
+            
+            // 如果是对象，生成键值对表格
+            if (typeof data === 'object' && data !== null) {
+                const keys = Object.keys(data);
+                
+                if (keys.length === 0) {
+                    return '<p class="text-info">空对象</p>';
+                }
+                
+                let tableHtml = `
+                    <table class="result-table key-value-table">
+                        <tbody>
+                `;
+                
+                keys.forEach((key, index) => {
+                    const value = data[key];
+                    let displayValue = value;
+                    
+                    // 格式化值
+                    if (value === null || value === undefined) {
+                        displayValue = '<span class="text-muted">-</span>';
+                    } else if (typeof value === 'object') {
+                        // 如果是嵌套对象或数组，递归处理
+                        if (Array.isArray(value) && value.length > 5) {
+                            // 长数组只显示前5个元素
+                            displayValue = `
+                                <div>
+                                    <p class="text-sm">数组 (${value.length} 项)</p>
+                                    <pre class="nested-json">${JSON.stringify(value.slice(0, 5), null, 2)}</pre>
+                                    <p class="text-sm text-muted">... 还有 ${value.length - 5} 项</p>
+                                </div>
+                            `;
+                        } else if (typeof value === 'object') {
+                            displayValue = `<pre class="nested-json">${JSON.stringify(value, null, 2)}</pre>`;
+                        }
+                    }
+                    
+                    tableHtml += `
+                                <tr ${index % 2 === 1 ? 'class="table-row-alt"' : ''}>
+                                    <td class="key-cell"><strong>${formatHeaderName(key)}</strong></td>
+                                    <td class="value-cell">${displayValue}</td>
+                                </tr>
+                    `;
+                });
+                
+                tableHtml += `
+                        </tbody>
+                    </table>
+                `;
+                
+                return tableHtml;
+            }
+            
+            // 基本类型直接返回
+            return `<div class="simple-value">${data}</div>`;
+        }
+
+        // 显示API响应结果
+        function displayResponse(response, resultElement) {
+            // 清空之前的结果
+            resultElement.innerHTML = '';
+            
+            if (response.success) {
+                // 成功响应
+                const data = response.data || response;
+                
+                // 添加响应状态标签
+                const statusTag = document.createElement('div');
+                statusTag.className = 'response-status success';
+                statusTag.textContent = '响应状态: 200 成功';
+                resultElement.appendChild(statusTag);
+                
+                // 根据数据类型选择显示方式
+                if (typeof data === 'object' && data !== null) {
+                    resultElement.innerHTML += generateTable(data);
+                } else {
+                    // 基本类型直接显示
+                    resultElement.innerHTML += `<div class="response-content">${data}</div>`;
+                }
+            } else {
+                // 错误响应
+                const errorMessage = response.error || '未知错误';
+                
+                // 添加响应状态标签
+                const statusTag = document.createElement('div');
+                statusTag.className = 'response-status error';
+                statusTag.textContent = response.statusCode ? `响应状态: ${response.statusCode} 失败` : '请求失败';
+                resultElement.appendChild(statusTag);
+                
+                // 显示错误信息
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'error-message';
+                errorDiv.innerHTML = `<strong>错误信息:</strong> ${errorMessage}`;
+                resultElement.appendChild(errorDiv);
+            }
+        }
+
+        // 通用API请求函数（优化版）
+        async function apiRequest(url, data, requireAuth = false) {
+            const headers = {
+                'Content-Type': 'application/json'
+            };
+            
+            // 如果需要认证，添加token
+            if (requireAuth) {
+                const token = localStorage.getItem('auth_token');
+                if (!token) {
+                    showMessage('请先登录', 'error');
+                    return { success: false, error: '未登录' };
+                }
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify(data)
+                });
+                
+                let result;
+                try {
+                    result = await response.json();
+                } catch (jsonError) {
+                    // 处理非JSON响应
+                    const textResult = await response.text();
+                    result = { message: textResult || '无响应内容' };
+                }
+                
+                // 添加状态码到返回结果中
+                const returnResult = { 
+                    success: response.ok,
+                    statusCode: response.status,
+                    data: result 
+                };
+                
+                if (response.status === 200) {
+                    // 200 成功响应
+                    return returnResult;
+                } else if (response.status === 400) {
+                    // 400 请求参数错误
+                    returnResult.error = result.message || '请求参数错误';
+                    showMessage('请求参数错误: ' + returnResult.error, 'error');
+                    return returnResult;
+                } else if (response.status === 401) {
+                    // 401 认证失败
+                    returnResult.error = '认证失败';
+                    localStorage.removeItem('auth_token');
+                    showMessage('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        document.getElementById('dashboard').style.display = 'none';
+                        document.getElementById('login-form').style.display = 'block';
+                        document.getElementById('form-title').textContent = '用户登录';
+                    }, 1500);
+                    return returnResult;
+                } else if (response.status === 500) {
+                    // 500 服务器错误
+                    returnResult.error = result.message || '服务器内部错误';
+                    showMessage('服务器错误: ' + returnResult.error, 'error');
+                    return returnResult;
+                } else {
+                    // 其他错误
+                    returnResult.error = '未知错误';
+                    showMessage('未知错误', 'error');
+                    return returnResult;
+                }
+            } catch (error) {
+                console.error('API请求错误:', error);
+                showMessage('网络错误，请稍后重试', 'error');
+                return { 
+                    success: false, 
+                    statusCode: 0,
+                    error: error.message 
+                };
+            }
+        }
+        
+        // 登录功能
+        document.getElementById('login-btn').addEventListener('click', async function() {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            
+            // 表单验证
+            if (!email) {
+                showMessage('请输入邮箱', 'error');
+                return;
+            }
+            
+            if (!password) {
+                showMessage('请输入密码', 'error');
+                return;
+            }
+            
+            // 邮箱格式验证
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showMessage('请输入有效的邮箱地址', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 发送登录请求
+                const result = await apiRequest('http://192.168.186.121/api/user/login', {
+                    email: email,
+                    passwd: password
+                });
+                
+                if (result.success) {
+                    // 保存token
+                    localStorage.setItem('auth_token', result.data.token);
+                    showMessage(result.data.message, 'success');
+                    // 显示登录成功页面
+                    setTimeout(showDashboard, 1000);
+                }
+            } catch (error) {
+                console.error('登录错误:', error);
+                showMessage('登录过程中出现错误', 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+        
+        // 初始化检查登录状态
+        checkAuth();
+        
+        // 注册功能
+        document.getElementById('signup-btn').addEventListener('click', async function() {
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value.trim();
+            
+            // 表单验证
+            if (!name) {
+                showMessage('请输入用户名', 'error');
+                return;
+            }
+            
+            if (!email) {
+                showMessage('请输入邮箱', 'error');
+                return;
+            }
+            
+            if (!password) {
+                showMessage('请输入密码', 'error');
+                return;
+            }
+            
+            // 用户名长度验证
+            if (name.length < 2 || name.length > 20) {
+                showMessage('用户名长度应在2-20个字符之间', 'error');
+                return;
+            }
+            
+            // 邮箱格式验证
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showMessage('请输入有效的邮箱地址', 'error');
+                return;
+            }
+            
+            // 密码长度验证
+            if (password.length < 3) {
+                showMessage('密码长度至少为3个字符', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 发送注册请求
+                const result = await apiRequest('http://192.168.186.121/api/user/signup', {
+                    name: name,
+                    email: email,
+                    passwd: password
+                });
+                
+                if (result.success) {
+                    // 保存token
+                    localStorage.setItem('auth_token', result.data.token);
+                    showMessage(result.data.message, 'success');
+                    // 显示登录成功页面
+                    setTimeout(showDashboard, 1000);
+                }
+            } catch (error) {
+                console.error('注册错误:', error);
+                showMessage('注册过程中出现错误', 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+        
+        // 初始化关卡4交互
+        function initLevel4Interaction() {
+            const queryBtn = document.getElementById('query-company-4-btn');
+            const companyNameInput = document.getElementById('company-sname-4');
+            const companyResult = document.getElementById('company-4-result');
+            
+            if (queryBtn) {
+                queryBtn.addEventListener('click', async function() {
+                    const sname = companyNameInput.value.trim();
+                    
+                    // 验证输入
+                    if (!sname) {
+                        showMessage('请输入公司名称', 'error');
+                        return;
+                    }
+                    
+                    // 显示加载状态
+                    showLoading();
+                    
+                    try {
+                        // 调用关卡4的API
+                        showMessage(`正在查询公司: ${sname}...`, 'success');
+                        
+                        const result = await apiRequest('http://192.168.186.121/api/problem/4', { sname }, true);
+                        
+                        // 显示查询结果
+                        companyResult.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                        showMessage('查询成功', 'success');
+                    } catch (error) {
+                        console.error('查询错误:', error);
+                        showMessage('查询过程中出现错误: ' + error.message, 'error');
+                    } finally {
+                        // 隐藏加载状态
+                        hideLoading();
+                    }
+                });
+            }
+        }
+        
+        // 初始化关卡5交互
+        function initLevel5Interaction() {
+            const queryBtn = document.getElementById('query-company-5-btn');
+            const companyNameInput = document.getElementById('company-sname-5');
+            const companyResult = document.getElementById('company-5-result');
+            
+            if (queryBtn) {
+                queryBtn.addEventListener('click', async function() {
+                    const sname = companyNameInput.value.trim();
+                    
+                    // 验证输入
+                    if (!sname) {
+                        showMessage('请输入公司名称', 'error');
+                        return;
+                    }
+                    
+                    // 显示加载状态
+                    showLoading();
+                    
+                    try {
+                        // 调用关卡5的API
+                        showMessage(`正在查询公司: ${sname}...`, 'success');
+                        
+                        const result = await apiRequest('http://192.168.186.121/api/problem/5', { sname }, true);
+                        
+                        // 显示查询结果
+                        companyResult.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                        showMessage('查询成功', 'success');
+                    } catch (error) {
+                        console.error('查询错误:', error);
+                        showMessage('查询过程中出现错误: ' + error.message, 'error');
+                    } finally {
+                        // 隐藏加载状态
+                        hideLoading();
+                    }
+                });
+            }
+        }
+        
+        // 初始化关卡6交互
+        function initLevel6Interaction() {
+            const queryBtn = document.getElementById('query-cities-btn');
+            const cityPrefixInput = document.getElementById('city-prefix');
+            const citiesResult = document.getElementById('cities-result');
+            
+            if (queryBtn) {
+                queryBtn.addEventListener('click', async function() {
+                    const prefix = cityPrefixInput.value.trim();
+                    
+                    // 验证输入
+                    if (!prefix) {
+                        showMessage('请输入城市前缀', 'error');
+                        return;
+                    }
+                    
+                    // 显示加载状态
+                    showLoading();
+                    
+                    try {
+                        // 调用关卡6的API
+                        showMessage(`正在查询前缀为: ${prefix} 的城市...`, 'success');
+                        
+                        const result = await apiRequest('http://192.168.186.121/api/problem/6', { prefix }, true);
+                        
+                        // 显示查询结果
+                        citiesResult.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                        showMessage('查询成功', 'success');
+                    } catch (error) {
+                        console.error('查询错误:', error);
+                        showMessage('查询过程中出现错误: ' + error.message, 'error');
+                    } finally {
+                        // 隐藏加载状态
+                        hideLoading();
+                    }
+                });
+            }
+        }
+        
+        // 初始化关卡7交互
+function initLevel7Interaction() {
+    const queryBtn = document.getElementById('query-company-7-btn');
+    const companyNameInput = document.getElementById('company-sname-7');
+    const companyResult = document.getElementById('company-7-result');
+    
+    if (queryBtn) {
+        queryBtn.addEventListener('click', async function() {
+            const sname = companyNameInput.value.trim();
+            
+            // 验证输入
+            if (!sname) {
+                showMessage('请输入公司名称', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 调用关卡7的API
+                showMessage(`正在查询公司: ${sname}...`, 'success');
+                
+                // 发送请求到关卡7的API，需要认证
+                const result = await apiRequest('http://192.168.186.121/api/problem/7', { sname }, true);
+                
+                // 显示查询结果
+                companyResult.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                showMessage('查询成功', 'success');
+            } catch (error) {
+                console.error('公司查询错误:', error);
+                showMessage('公司查询过程中出现错误: ' + error.message, 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+    }
+}
+        
+        // 初始化关卡8交互
+function initLevel8Interaction() {
+    const queryBtn = document.getElementById('query-company-8-btn');
+    const companyNameInput = document.getElementById('company-sname-8');
+    const companyResult = document.getElementById('company-8-result');
+    
+    if (queryBtn) {
+        queryBtn.addEventListener('click', async function() {
+            const sname = companyNameInput.value.trim();
+            
+            // 验证输入
+            if (!sname) {
+                showMessage('请输入公司名称', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 调用关卡8的API
+                showMessage(`正在查询公司: ${sname}...`, 'success');
+                
+                // 发送请求到关卡8的API，需要认证
+                const result = await apiRequest('http://192.168.186.121/api/problem/8', { sname }, true);
+                
+                // 显示查询结果
+                companyResult.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                showMessage('查询成功', 'success');
+            } catch (error) {
+                console.error('公司查询错误:', error);
+                showMessage('公司查询过程中出现错误: ' + error.message, 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+    }
+}
+        
+        // 初始化关卡9交互
+function initLevel9Interaction() {
+    const queryBtn = document.getElementById('query-industry-9-btn');
+    const industryCodeInput = document.getElementById('industry-code-9');
+    const targetDateInput = document.getElementById('target-date-9');
+    const resultDiv = document.getElementById('industry-9-result');
+    
+    if (queryBtn) {
+        queryBtn.addEventListener('click', async function() {
+            const induscode = industryCodeInput.value.trim();
+            const targetdate = targetDateInput.value.trim();
+            
+            // 验证输入
+            if (!induscode) {
+                showMessage('请输入行业代码', 'error');
+                return;
+            }
+            
+            if (!targetdate) {
+                showMessage('请输入目标日期', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 调用关卡9的API
+                showMessage(`正在查询行业数据...`, 'success');
+                
+                // 发送请求到关卡9的API，需要认证
+                const result = await apiRequest('http://192.168.186.121/api/problem/9', { induscode, targetdate }, true);
+                
+                // 显示查询结果
+                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                showMessage('查询成功', 'success');
+            } catch (error) {
+                console.error('指标数据查询错误:', error);
+                showMessage('指标数据查询过程中出现错误: ' + error.message, 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+    }
+}
+
+// 初始化关卡10交互
+function initLevel10Interaction() {
+    const queryBtn = document.getElementById('query-level-10-btn');
+    const industryCodeInput = document.getElementById('induscode');
+    const targetDateInput = document.getElementById('targetdate');
+    const resultDiv = document.getElementById('level-10-result');
+    
+    if (queryBtn) {
+        queryBtn.addEventListener('click', async function() {
+            const induscode = industryCodeInput.value.trim();
+            const targetdate = targetDateInput.value.trim();
+            
+            // 验证输入
+            if (!induscode) {
+                showMessage('请输入行业代码', 'error');
+                return;
+            }
+            
+            if (!targetdate) {
+                showMessage('请输入目标日期', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 调用关卡10的API
+                showMessage(`正在查询行业数据...`, 'success');
+                
+                // 发送请求到关卡10的API，需要认证
+                const result = await apiRequest('http://192.168.186.121/api/problem/10', { induscode, targetdate }, true);
+                
+                // 显示查询结果
+                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                showMessage('查询成功', 'success');
+            } catch (error) {
+                console.error('行业数据查询错误:', error);
+                showMessage('行业数据查询过程中出现错误: ' + error.message, 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+    }
+}
+
+// 初始化关卡11交互
+function initLevel11Interaction() {
+    const queryBtn = document.getElementById('query-level-11-btn');
+    const targetIndInput = document.getElementById('targetInd');
+    const targetDateInput = document.getElementById('targetDate-11');
+    const resultDiv = document.getElementById('level-11-result');
+    
+    if (queryBtn) {
+        queryBtn.addEventListener('click', async function() {
+            const targetInd = targetIndInput.value.trim();
+            const targetDate = targetDateInput.value.trim();
+            
+            // 验证输入
+            if (!targetInd) {
+                showMessage('请输入指标ID', 'error');
+                return;
+            }
+            
+            if (!targetDate) {
+                showMessage('请输入目标日期', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 调用关卡11的API
+                showMessage(`正在查询指标数据...`, 'success');
+                
+                // 发送请求到关卡11的API，需要认证
+                const result = await apiRequest('http://192.168.186.121/api/problem/11', { targetInd, targetDate }, true);
+                
+                // 显示查询结果
+                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                showMessage('查询成功', 'success');
+            } catch (error) {
+                console.error('行业数据查询错误:', error);
+                showMessage('行业数据查询过程中出现错误: ' + error.message, 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+    }
+}
+
+// 初始化关卡12交互
+function initLevel12Interaction() {
+    const queryBtn = document.getElementById('query-level-12-btn');
+    const targetIndInput = document.getElementById('targetInd-12');
+    const resultDiv = document.getElementById('level-12-result');
+    
+    if (queryBtn) {
+        queryBtn.addEventListener('click', async function() {
+            const targetInd = targetIndInput.value.trim();
+            
+            // 验证输入
+            if (!targetInd) {
+                showMessage('请输入指标ID', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 调用关卡12的API
+                showMessage(`正在查询指标数据...`, 'success');
+                
+                // 发送请求到关卡12的API，需要认证
+                const result = await apiRequest('http://192.168.186.121/api/problem/12', { targetInd }, true);
+                
+                // 显示查询结果
+                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                showMessage('查询成功', 'success');
+            } catch (error) {
+                console.error('指标数据查询错误:', error);
+                showMessage('指标数据查询过程中出现错误: ' + error.message, 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+    }
+}
+
+// 初始化关卡13交互
+function initLevel13Interaction() {
+    const queryBtn = document.getElementById('query-level-13-btn');
+    const stockNameInput = document.getElementById('stockName');
+    const resultDiv = document.getElementById('level-13-result');
+    
+    if (queryBtn) {
+        queryBtn.addEventListener('click', async function() {
+            const stockName = stockNameInput.value.trim();
+            
+            // 验证输入
+            if (!stockName) {
+                showMessage('请输入股票名称', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 调用关卡13的API
+                showMessage(`正在查询股票: ${stockName}...`, 'success');
+                
+                // 发送请求到关卡13的API，需要认证
+                const result = await apiRequest('http://192.168.186.121/api/problem/13', { stockName }, true);
+                
+                // 显示查询结果
+                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                showMessage('查询成功', 'success');
+            } catch (error) {
+                console.error('股票数据查询错误:', error);
+                showMessage('股票数据查询过程中出现错误: ' + error.message, 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+    }
+}
+
+// 初始化关卡14交互
+function initLevel14Interaction() {
+    const queryBtn = document.getElementById('query-level-14-btn');
+    const keywordInput = document.getElementById('keyword');
+    const textInput = document.getElementById('text');
+    const resultDiv = document.getElementById('level-14-result');
+    
+    if (queryBtn) {
+        queryBtn.addEventListener('click', async function() {
+            const keyword = keywordInput.value.trim();
+            const text = textInput.value.trim();
+            
+            // 验证输入
+            if (!keyword) {
+                showMessage('请输入关键词', 'error');
+                return;
+            }
+            if (!text) {
+                showMessage('请输入文本内容', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 调用关卡14的API
+                showMessage(`正在进行关键词匹配分析...`, 'success');
+                
+                // 发送请求到关卡14的API，需要认证
+                const result = await apiRequest('http://192.168.186.121/api/problem/14', { keyword, text }, true);
+                
+                // 显示查询结果
+                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                showMessage('分析成功', 'success');
+            } catch (error) {
+                console.error('关键词匹配分析错误:', error);
+                showMessage('关键词匹配分析过程中出现错误: ' + error.message, 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+    }
+}
+
+// 初始化关卡15交互
+function initLevel15Interaction() {
+    const queryBtn = document.getElementById('query-level-15-btn');
+    const entity1Input = document.getElementById('entity1');
+    const entity2Input = document.getElementById('entity2');
+    const textInput = document.getElementById('text-15');
+    const resultDiv = document.getElementById('level-15-result');
+    
+    if (queryBtn) {
+        queryBtn.addEventListener('click', async function() {
+            const entity1 = entity1Input.value.trim();
+            const entity2 = entity2Input.value.trim();
+            const text = textInput.value.trim();
+            
+            // 验证输入
+            if (!entity1) {
+                showMessage('请输入实体1', 'error');
+                return;
+            }
+            if (!entity2) {
+                showMessage('请输入实体2', 'error');
+                return;
+            }
+            if (!text) {
+                showMessage('请输入文本内容', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 调用关卡15的API
+                showMessage(`正在进行实体关系分析...`, 'success');
+                
+                // 发送请求到关卡15的API，需要认证
+                const result = await apiRequest('http://192.168.186.121/api/problem/15', { entity1, entity2, text }, true);
+                
+                // 显示查询结果
+                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                showMessage('分析成功', 'success');
+            } catch (error) {
+                console.error('实体关系分析错误:', error);
+                showMessage('实体关系分析过程中出现错误: ' + error.message, 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+    }
+}
+
+// 初始化关卡16交互
+function initLevel16Interaction() {
+    const queryBtn = document.getElementById('query-level-16-btn');
+    const resultDiv = document.getElementById('level-16-result');
+    
+    if (queryBtn) {
+        queryBtn.addEventListener('click', async function() {
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 调用关卡16的API - 无需请求体
+                showMessage(`正在获取系统信息...`, 'success');
+                
+                // 发送请求到关卡16的API，需要认证，不传递参数
+                const result = await apiRequest('http://192.168.186.121/api/problem/16', {}, true);
+                
+                // 显示查询结果
+                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                showMessage('查询成功', 'success');
+            } catch (error) {
+                console.error('系统信息查询错误:', error);
+                showMessage('系统信息查询过程中出现错误: ' + error.message, 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+    }
+}
+
+// 初始化关卡17交互
+function initLevel17Interaction() {
+    const queryBtn = document.getElementById('query-level-17-btn');
+    const entityNameInput = document.getElementById('entityName');
+    const resultDiv = document.getElementById('level-17-result');
+    
+    if (queryBtn) {
+        queryBtn.addEventListener('click', async function() {
+            const entityName = entityNameInput.value.trim();
+            
+            // 验证输入
+            if (!entityName) {
+                showMessage('请输入实体名称', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 调用关卡17的API
+                showMessage(`正在查询实体信息: ${entityName}...`, 'success');
+                
+                // 发送请求到关卡17的API，需要认证
+                const result = await apiRequest('http://192.168.186.121/api/problem/17', { entityName }, true);
+                
+                // 显示查询结果
+                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                showMessage('查询成功', 'success');
+            } catch (error) {
+                console.error('实体信息查询错误:', error);
+                showMessage('实体信息查询过程中出现错误: ' + error.message, 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+    }
+}
+
+// 初始化关卡18交互
+function initLevel18Interaction() {
+    const queryBtn = document.getElementById('query-level-18-btn');
+    const filenameInput = document.getElementById('filename-18');
+    const resultDiv = document.getElementById('level-18-result');
+    
+    if (queryBtn) {
+        queryBtn.addEventListener('click', async function() {
+            const filename = filenameInput.value.trim();
+            
+            // 验证输入
+            if (!filename) {
+                showMessage('请输入文件名', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 调用关卡18的API
+                showMessage(`正在查询文件: ${filename}...`, 'success');
+                
+                // 发送请求到关卡18的API，需要认证
+                const result = await apiRequest('http://192.168.186.121/api/problem/18', { filename }, true);
+                
+                // 显示查询结果
+                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                showMessage('查询成功', 'success');
+            } catch (error) {
+                console.error('文件查询错误:', error);
+                showMessage('文件查询过程中出现错误: ' + error.message, 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+    }
+}
+
+// 初始化关卡19交互
+function initLevel19Interaction() {
+    const queryBtn = document.getElementById('query-level-19-btn');
+    const filenameInput = document.getElementById('filename-19');
+    const resultDiv = document.getElementById('level-19-result');
+    
+    if (queryBtn) {
+        queryBtn.addEventListener('click', async function() {
+            const filename = filenameInput.value.trim();
+            
+            // 验证输入
+            if (!filename) {
+                showMessage('请输入文件名', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 调用关卡19的API
+                showMessage(`正在查询文件: ${filename}...`, 'success');
+                
+                // 发送请求到关卡19的API，需要认证
+                const result = await apiRequest('http://192.168.186.121/api/problem/19', { filename }, true);
+                
+                // 显示查询结果
+                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                showMessage('查询成功', 'success');
+            } catch (error) {
+                console.error('文件查询错误:', error);
+                showMessage('文件查询过程中出现错误: ' + error.message, 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+    }
+}
+
+// 初始化关卡20交互
+function initLevel20Interaction() {
+    const queryBtn = document.getElementById('query-level-20-btn');
+    const filenameInput = document.getElementById('filename-20');
+    const resultDiv = document.getElementById('level-20-result');
+    
+    if (queryBtn) {
+        queryBtn.addEventListener('click', async function() {
+            const filename = filenameInput.value.trim();
+            
+            // 验证输入
+            if (!filename) {
+                showMessage('请输入文件名', 'error');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                // 调用关卡20的API
+                showMessage(`正在查询文件: ${filename}...`, 'success');
+                
+                // 发送请求到关卡20的API，需要认证
+                const result = await apiRequest('http://192.168.186.121/api/problem/20', { filename }, true);
+                
+                // 显示查询结果
+                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                showMessage('查询成功', 'success');
+            } catch (error) {
+                console.error('文件查询错误:', error);
+                showMessage('文件查询过程中出现错误: ' + error.message, 'error');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        });
+    }
+}
+
+// 初始化所有关卡的交互
+window.onload = function() {
+    // 初始化关卡10交互
+    initLevel10Interaction();
+    // 初始化关卡11交互
+    initLevel11Interaction();
+    // 初始化关卡12交互
+    initLevel12Interaction();
+    // 初始化关卡13交互
+    initLevel13Interaction();
+    // 初始化关卡14交互
+    initLevel14Interaction();
+    // 初始化关卡15交互
+    initLevel15Interaction();
+    // 初始化关卡16交互
+    initLevel16Interaction();
+    // 初始化关卡17交互
+    initLevel17Interaction();
+    // 初始化关卡18交互
+    initLevel18Interaction();
+    // 初始化关卡19交互
+    initLevel19Interaction();
+    // 初始化关卡20交互
+    initLevel20Interaction();
+};
+    </script>
+</body>
+</html>
