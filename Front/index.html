@@ -1071,7 +1071,7 @@
                     
                     // 验证输入
                     if (isNaN(index) || index < 0 || index > 299) {
-                        showMessage('请输入0-299之间的数字', 'error');
+                        showMessage('请输入0-299之间的数字', 'error-message');
                         return;
                     }
                     
@@ -1086,18 +1086,11 @@
                             ind: index
                         }, true);
                         
-                        if (result.success) {
-                            // 显示股票信息
-                            stockResult.innerHTML = `
-                                <div class="level-content">
-                                    <h4>股票信息</h4>
-                                    <pre>${JSON.stringify(result.data, null, 2)}</pre>
-                                </div>
-                            `;
-                        }
+                        // 使用displayResponse函数显示结果
+                        displayResponse(result, stockResult);
                     } catch (error) {
                         console.error('股票查询错误:', error);
-                        showMessage('股票查询过程中出现错误', 'error');
+                        showMessage('股票查询过程中出现错误', 'error-message');
                     } finally {
                         // 隐藏加载状态
                         hideLoading();
@@ -1117,7 +1110,7 @@
                     
                     // 验证输入
                     if (!companyName) {
-                        showMessage('请输入公司名称', 'error');
+                        showMessage('请输入公司名称', 'error-message');
                         return;
                     }
                     
@@ -1131,12 +1124,14 @@
                         // 确保正确传递请求体，包含name字段
                         const result = await apiRequest('http://192.168.186.121/api/problem/2', { name: companyName }, false);
                         
-                        // 显示删除结果
-                        companyResult.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                        showMessage('删除成功', 'success');
+                        // 使用displayResponse函数显示结果
+                        displayResponse(result, companyResult);
+                        if (result.success) {
+                            showMessage('删除成功', 'success');
+                        }
                     } catch (error) {
                         console.error('公司查询错误:', error);
-                        showMessage('公司查询过程中出现错误: ' + error.message, 'error');
+                        showMessage('公司查询过程中出现错误: ' + error.message, 'error-message');
                     } finally {
                         // 隐藏加载状态
                         hideLoading();
@@ -1158,12 +1153,12 @@
                     
                     // 验证输入
                     if (!indusname) {
-                        showMessage('请输入股票简称', 'error');
+                        showMessage('请输入股票简称', 'error-message');
                         return;
                     }
                     
                     if (!newcompany) {
-                        showMessage('请输入新的公司全称', 'error');
+                        showMessage('请输入新的公司全称', 'error-message');
                         return;
                     }
                     
@@ -1177,12 +1172,14 @@
                         // 发送请求到关卡3的API
                         const result = await apiRequest('http://192.168.186.121/api/problem/3', { indusname, newcompany }, false);
                         
-                        // 显示修改结果
-                        resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                        showMessage('股票信息修改成功', 'success');
+                        // 使用displayResponse函数显示结果
+                        displayResponse(result, resultDiv);
+                        if (result.success) {
+                            showMessage('股票信息修改成功', 'success');
+                        }
                     } catch (error) {
                         console.error('股票信息修改错误:', error);
-                        showMessage('股票信息修改过程中出现错误: ' + error.message, 'error');
+                        showMessage('股票信息修改过程中出现错误: ' + error.message, 'error-message');
                     } finally {
                         // 隐藏加载状态
                         hideLoading();
@@ -1610,7 +1607,7 @@
                     
                     // 验证输入
                     if (!sname) {
-                        showMessage('请输入公司名称', 'error');
+                        showMessage('请输入公司名称', 'error-message');
                         return;
                     }
                     
@@ -1623,12 +1620,14 @@
                         
                         const result = await apiRequest('http://192.168.186.121/api/problem/4', { sname }, true);
                         
-                        // 显示查询结果
-                        companyResult.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                        showMessage('查询成功', 'success');
+                        // 使用displayResponse函数显示结果
+                        displayResponse(result, companyResult);
+                        if (result.success) {
+                            showMessage('查询成功', 'success');
+                        }
                     } catch (error) {
                         console.error('查询错误:', error);
-                        showMessage('查询过程中出现错误: ' + error.message, 'error');
+                        showMessage('查询过程中出现错误: ' + error.message, 'error-message');
                     } finally {
                         // 隐藏加载状态
                         hideLoading();
@@ -1649,7 +1648,7 @@
                     
                     // 验证输入
                     if (!sname) {
-                        showMessage('请输入公司名称', 'error');
+                        showMessage('请输入公司名称', 'error-message');
                         return;
                     }
                     
@@ -1662,12 +1661,14 @@
                         
                         const result = await apiRequest('http://192.168.186.121/api/problem/5', { sname }, true);
                         
-                        // 显示查询结果
-                        companyResult.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                        showMessage('查询成功', 'success');
+                        // 使用displayResponse函数显示结果
+                        displayResponse(result, companyResult);
+                        if (result.success) {
+                            showMessage('查询成功', 'success');
+                        }
                     } catch (error) {
                         console.error('查询错误:', error);
-                        showMessage('查询过程中出现错误: ' + error.message, 'error');
+                        showMessage('查询过程中出现错误: ' + error.message, 'error-message');
                     } finally {
                         // 隐藏加载状态
                         hideLoading();
@@ -1688,7 +1689,7 @@
                     
                     // 验证输入
                     if (!prefix) {
-                        showMessage('请输入城市前缀', 'error');
+                        showMessage('请输入城市前缀', 'error-message');
                         return;
                     }
                     
@@ -1701,12 +1702,14 @@
                         
                         const result = await apiRequest('http://192.168.186.121/api/problem/6', { prefix }, true);
                         
-                        // 显示查询结果
-                        citiesResult.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                        showMessage('查询成功', 'success');
+                        // 使用displayResponse函数显示结果
+                        displayResponse(result, citiesResult);
+                        if (result.success) {
+                            showMessage('查询成功', 'success');
+                        }
                     } catch (error) {
                         console.error('查询错误:', error);
-                        showMessage('查询过程中出现错误: ' + error.message, 'error');
+                        showMessage('查询过程中出现错误: ' + error.message, 'error-message');
                     } finally {
                         // 隐藏加载状态
                         hideLoading();
@@ -1727,7 +1730,7 @@ function initLevel7Interaction() {
             
             // 验证输入
             if (!sname) {
-                showMessage('请输入公司名称', 'error');
+                showMessage('请输入公司名称', 'error-message');
                 return;
             }
             
@@ -1741,12 +1744,14 @@ function initLevel7Interaction() {
                 // 发送请求到关卡7的API，需要认证
                 const result = await apiRequest('http://192.168.186.121/api/problem/7', { sname }, true);
                 
-                // 显示查询结果
-                companyResult.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                showMessage('查询成功', 'success');
+                // 使用displayResponse函数显示结果
+                displayResponse(result, companyResult);
+                if (result.success) {
+                    showMessage('查询成功', 'success');
+                }
             } catch (error) {
                 console.error('公司查询错误:', error);
-                showMessage('公司查询过程中出现错误: ' + error.message, 'error');
+                showMessage('公司查询过程中出现错误: ' + error.message, 'error-message');
             } finally {
                 // 隐藏加载状态
                 hideLoading();
@@ -1767,7 +1772,7 @@ function initLevel8Interaction() {
             
             // 验证输入
             if (!sname) {
-                showMessage('请输入公司名称', 'error');
+                showMessage('请输入公司名称', 'error-message');
                 return;
             }
             
@@ -1781,12 +1786,14 @@ function initLevel8Interaction() {
                 // 发送请求到关卡8的API，需要认证
                 const result = await apiRequest('http://192.168.186.121/api/problem/8', { sname }, true);
                 
-                // 显示查询结果
-                companyResult.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                showMessage('查询成功', 'success');
+                // 使用displayResponse函数显示结果
+                displayResponse(result, companyResult);
+                if (result.success) {
+                    showMessage('查询成功', 'success');
+                }
             } catch (error) {
                 console.error('公司查询错误:', error);
-                showMessage('公司查询过程中出现错误: ' + error.message, 'error');
+                showMessage('公司查询过程中出现错误: ' + error.message, 'error-message');
             } finally {
                 // 隐藏加载状态
                 hideLoading();
@@ -1809,12 +1816,12 @@ function initLevel9Interaction() {
             
             // 验证输入
             if (!induscode) {
-                showMessage('请输入行业代码', 'error');
+                showMessage('请输入行业代码', 'error-message');
                 return;
             }
             
             if (!targetdate) {
-                showMessage('请输入目标日期', 'error');
+                showMessage('请输入目标日期', 'error-message');
                 return;
             }
             
@@ -1828,12 +1835,14 @@ function initLevel9Interaction() {
                 // 发送请求到关卡9的API，需要认证
                 const result = await apiRequest('http://192.168.186.121/api/problem/9', { induscode, targetdate }, true);
                 
-                // 显示查询结果
-                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                showMessage('查询成功', 'success');
+                // 使用displayResponse函数显示结果
+                displayResponse(result, resultDiv);
+                if (result.success) {
+                    showMessage('查询成功', 'success');
+                }
             } catch (error) {
                 console.error('指标数据查询错误:', error);
-                showMessage('指标数据查询过程中出现错误: ' + error.message, 'error');
+                showMessage('指标数据查询过程中出现错误: ' + error.message, 'error-message');
             } finally {
                 // 隐藏加载状态
                 hideLoading();
@@ -1856,12 +1865,12 @@ function initLevel10Interaction() {
             
             // 验证输入
             if (!induscode) {
-                showMessage('请输入行业代码', 'error');
+                showMessage('请输入行业代码', 'error-message');
                 return;
             }
             
             if (!targetdate) {
-                showMessage('请输入目标日期', 'error');
+                showMessage('请输入目标日期', 'error-message');
                 return;
             }
             
@@ -1875,12 +1884,14 @@ function initLevel10Interaction() {
                 // 发送请求到关卡10的API，需要认证
                 const result = await apiRequest('http://192.168.186.121/api/problem/10', { induscode, targetdate }, true);
                 
-                // 显示查询结果
-                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                showMessage('查询成功', 'success');
+                // 使用displayResponse函数显示结果
+                displayResponse(result, resultDiv);
+                if (result.success) {
+                    showMessage('查询成功', 'success');
+                }
             } catch (error) {
                 console.error('行业数据查询错误:', error);
-                showMessage('行业数据查询过程中出现错误: ' + error.message, 'error');
+                showMessage('行业数据查询过程中出现错误: ' + error.message, 'error-message');
             } finally {
                 // 隐藏加载状态
                 hideLoading();
@@ -1903,12 +1914,12 @@ function initLevel11Interaction() {
             
             // 验证输入
             if (!targetInd) {
-                showMessage('请输入指标ID', 'error');
+                showMessage('请输入指标ID', 'error-message');
                 return;
             }
             
             if (!targetDate) {
-                showMessage('请输入目标日期', 'error');
+                showMessage('请输入目标日期', 'error-message');
                 return;
             }
             
@@ -1922,12 +1933,14 @@ function initLevel11Interaction() {
                 // 发送请求到关卡11的API，需要认证
                 const result = await apiRequest('http://192.168.186.121/api/problem/11', { targetInd, targetDate }, true);
                 
-                // 显示查询结果
-                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                showMessage('查询成功', 'success');
+                // 使用displayResponse函数显示结果
+                displayResponse(result, resultDiv);
+                if (result.success) {
+                    showMessage('查询成功', 'success');
+                }
             } catch (error) {
                 console.error('行业数据查询错误:', error);
-                showMessage('行业数据查询过程中出现错误: ' + error.message, 'error');
+                showMessage('行业数据查询过程中出现错误: ' + error.message, 'error-message');
             } finally {
                 // 隐藏加载状态
                 hideLoading();
@@ -1948,7 +1961,7 @@ function initLevel12Interaction() {
             
             // 验证输入
             if (!targetInd) {
-                showMessage('请输入指标ID', 'error');
+                showMessage('请输入指标ID', 'error-message');
                 return;
             }
             
@@ -1962,12 +1975,14 @@ function initLevel12Interaction() {
                 // 发送请求到关卡12的API，需要认证
                 const result = await apiRequest('http://192.168.186.121/api/problem/12', { targetInd }, true);
                 
-                // 显示查询结果
-                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                showMessage('查询成功', 'success');
+                // 使用displayResponse函数显示结果
+                displayResponse(result, resultDiv);
+                if (result.success) {
+                    showMessage('查询成功', 'success');
+                }
             } catch (error) {
                 console.error('指标数据查询错误:', error);
-                showMessage('指标数据查询过程中出现错误: ' + error.message, 'error');
+                showMessage('指标数据查询过程中出现错误: ' + error.message, 'error-message');
             } finally {
                 // 隐藏加载状态
                 hideLoading();
@@ -1988,7 +2003,7 @@ function initLevel13Interaction() {
             
             // 验证输入
             if (!stockName) {
-                showMessage('请输入股票名称', 'error');
+                showMessage('请输入股票名称', 'error-message');
                 return;
             }
             
@@ -2002,12 +2017,14 @@ function initLevel13Interaction() {
                 // 发送请求到关卡13的API，需要认证
                 const result = await apiRequest('http://192.168.186.121/api/problem/13', { stockName }, true);
                 
-                // 显示查询结果
-                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                showMessage('查询成功', 'success');
+                // 使用displayResponse函数显示结果
+                displayResponse(result, resultDiv);
+                if (result.success) {
+                    showMessage('查询成功', 'success');
+                }
             } catch (error) {
                 console.error('股票数据查询错误:', error);
-                showMessage('股票数据查询过程中出现错误: ' + error.message, 'error');
+                showMessage('股票数据查询过程中出现错误: ' + error.message, 'error-message');
             } finally {
                 // 隐藏加载状态
                 hideLoading();
@@ -2030,11 +2047,11 @@ function initLevel14Interaction() {
             
             // 验证输入
             if (!keyword) {
-                showMessage('请输入关键词', 'error');
+                showMessage('请输入关键词', 'error-message');
                 return;
             }
             if (!text) {
-                showMessage('请输入文本内容', 'error');
+                showMessage('请输入文本内容', 'error-message');
                 return;
             }
             
@@ -2048,12 +2065,14 @@ function initLevel14Interaction() {
                 // 发送请求到关卡14的API，需要认证
                 const result = await apiRequest('http://192.168.186.121/api/problem/14', { keyword, text }, true);
                 
-                // 显示查询结果
-                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                showMessage('分析成功', 'success');
+                // 使用displayResponse函数显示结果
+                displayResponse(result, resultDiv);
+                if (result.success) {
+                    showMessage('分析成功', 'success');
+                }
             } catch (error) {
                 console.error('关键词匹配分析错误:', error);
-                showMessage('关键词匹配分析过程中出现错误: ' + error.message, 'error');
+                showMessage('关键词匹配分析过程中出现错误: ' + error.message, 'error-message');
             } finally {
                 // 隐藏加载状态
                 hideLoading();
@@ -2078,15 +2097,15 @@ function initLevel15Interaction() {
             
             // 验证输入
             if (!entity1) {
-                showMessage('请输入实体1', 'error');
+                showMessage('请输入实体1', 'error-message');
                 return;
             }
             if (!entity2) {
-                showMessage('请输入实体2', 'error');
+                showMessage('请输入实体2', 'error-message');
                 return;
             }
             if (!text) {
-                showMessage('请输入文本内容', 'error');
+                showMessage('请输入文本内容', 'error-message');
                 return;
             }
             
@@ -2100,12 +2119,14 @@ function initLevel15Interaction() {
                 // 发送请求到关卡15的API，需要认证
                 const result = await apiRequest('http://192.168.186.121/api/problem/15', { entity1, entity2, text }, true);
                 
-                // 显示查询结果
-                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                showMessage('分析成功', 'success');
+                // 使用displayResponse函数显示结果
+                displayResponse(result, resultDiv);
+                if (result.success) {
+                    showMessage('分析成功', 'success');
+                }
             } catch (error) {
                 console.error('实体关系分析错误:', error);
-                showMessage('实体关系分析过程中出现错误: ' + error.message, 'error');
+                showMessage('实体关系分析过程中出现错误: ' + error.message, 'error-message');
             } finally {
                 // 隐藏加载状态
                 hideLoading();
@@ -2131,12 +2152,14 @@ function initLevel16Interaction() {
                 // 发送请求到关卡16的API，需要认证，不传递参数
                 const result = await apiRequest('http://192.168.186.121/api/problem/16', {}, true);
                 
-                // 显示查询结果
-                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                showMessage('查询成功', 'success');
+                // 使用displayResponse函数显示结果
+                displayResponse(result, resultDiv);
+                if (result.success) {
+                    showMessage('查询成功', 'success');
+                }
             } catch (error) {
                 console.error('系统信息查询错误:', error);
-                showMessage('系统信息查询过程中出现错误: ' + error.message, 'error');
+                showMessage('系统信息查询过程中出现错误: ' + error.message, 'error-message');
             } finally {
                 // 隐藏加载状态
                 hideLoading();
@@ -2157,7 +2180,7 @@ function initLevel17Interaction() {
             
             // 验证输入
             if (!entityName) {
-                showMessage('请输入实体名称', 'error');
+                showMessage('请输入实体名称', 'error-message');
                 return;
             }
             
@@ -2171,12 +2194,14 @@ function initLevel17Interaction() {
                 // 发送请求到关卡17的API，需要认证
                 const result = await apiRequest('http://192.168.186.121/api/problem/17', { entityName }, true);
                 
-                // 显示查询结果
-                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                showMessage('查询成功', 'success');
+                // 使用displayResponse函数显示结果
+                displayResponse(result, resultDiv);
+                if (result.success) {
+                    showMessage('查询成功', 'success');
+                }
             } catch (error) {
                 console.error('实体信息查询错误:', error);
-                showMessage('实体信息查询过程中出现错误: ' + error.message, 'error');
+                showMessage('实体信息查询过程中出现错误: ' + error.message, 'error-message');
             } finally {
                 // 隐藏加载状态
                 hideLoading();
@@ -2197,7 +2222,7 @@ function initLevel18Interaction() {
             
             // 验证输入
             if (!filename) {
-                showMessage('请输入文件名', 'error');
+                showMessage('请输入文件名', 'error-message');
                 return;
             }
             
@@ -2211,12 +2236,14 @@ function initLevel18Interaction() {
                 // 发送请求到关卡18的API，需要认证
                 const result = await apiRequest('http://192.168.186.121/api/problem/18', { filename }, true);
                 
-                // 显示查询结果
-                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                showMessage('查询成功', 'success');
+                // 使用displayResponse函数显示结果
+                displayResponse(result, resultDiv);
+                if (result.success) {
+                    showMessage('查询成功', 'success');
+                }
             } catch (error) {
                 console.error('文件查询错误:', error);
-                showMessage('文件查询过程中出现错误: ' + error.message, 'error');
+                showMessage('文件查询过程中出现错误: ' + error.message, 'error-message');
             } finally {
                 // 隐藏加载状态
                 hideLoading();
@@ -2237,7 +2264,7 @@ function initLevel19Interaction() {
             
             // 验证输入
             if (!filename) {
-                showMessage('请输入文件名', 'error');
+                showMessage('请输入文件名', 'error-message');
                 return;
             }
             
@@ -2251,12 +2278,14 @@ function initLevel19Interaction() {
                 // 发送请求到关卡19的API，需要认证
                 const result = await apiRequest('http://192.168.186.121/api/problem/19', { filename }, true);
                 
-                // 显示查询结果
-                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                showMessage('查询成功', 'success');
+                // 使用displayResponse函数显示结果
+                displayResponse(result, resultDiv);
+                if (result.success) {
+                    showMessage('查询成功', 'success');
+                }
             } catch (error) {
                 console.error('文件查询错误:', error);
-                showMessage('文件查询过程中出现错误: ' + error.message, 'error');
+                showMessage('文件查询过程中出现错误: ' + error.message, 'error-message');
             } finally {
                 // 隐藏加载状态
                 hideLoading();
@@ -2277,7 +2306,7 @@ function initLevel20Interaction() {
             
             // 验证输入
             if (!filename) {
-                showMessage('请输入文件名', 'error');
+                showMessage('请输入文件名', 'error-message');
                 return;
             }
             
@@ -2291,12 +2320,14 @@ function initLevel20Interaction() {
                 // 发送请求到关卡20的API，需要认证
                 const result = await apiRequest('http://192.168.186.121/api/problem/20', { filename }, true);
                 
-                // 显示查询结果
-                resultDiv.innerHTML = `<pre>${JSON.stringify(result.data || result, null, 2)}</pre>`;
-                showMessage('查询成功', 'success');
+                // 使用displayResponse函数显示结果
+                displayResponse(result, resultDiv);
+                if (result.success) {
+                    showMessage('查询成功', 'success');
+                }
             } catch (error) {
                 console.error('文件查询错误:', error);
-                showMessage('文件查询过程中出现错误: ' + error.message, 'error');
+                showMessage('文件查询过程中出现错误: ' + error.message, 'error-message');
             } finally {
                 // 隐藏加载状态
                 hideLoading();
